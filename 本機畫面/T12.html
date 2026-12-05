@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>餐廳訂位看板</title><style>
+body{font:16px system-ui,sans-serif;background:#f4f4ee;color:#1d342f;max-width:900px;margin:3rem auto;padding:0 1rem}
+section{background:white;padding:1.2rem;margin:1rem 0;border-radius:.75rem}form{margin:.65rem 0;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+input,button,select{font:inherit;padding:.45rem}button{background:#215746;color:white;border:0;border-radius:.35rem}
+input[name=message]{width:min(95%,30rem)}td,th{padding:.4rem 1rem;text-align:left}pre{white-space:pre-wrap;font:inherit}li{margin:.35rem 0}
+</style><main><h1>餐廳訂位看板</h1><p>目前模擬時間 <strong>2026/12/24 10:00</strong></p>
+<section><h2>測試指令</h2><form method=post action=/demo><input type=hidden name=day value="2026-12-24">
+<label>測試帳號 <select name=user><option selected>P01</option><option>P02</option><option>P03</option><option>P04</option><option>P05</option><option>P06</option><option>P07</option><option>P08</option><option>P09</option></select></label><label>指令 <input required name=message placeholder="訂位 2026/12/24 18:00 2 0900-000-001 測試01"></label><button>送出</button></form>
+<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T12 確認重複訂位
+預期：18:30 訂位成立
+實際：同電話已有 12/24 18:00 的 R0001（已訂位），請回覆「確認」或「取消」。
+訂位成功 R0008，12/24 18:30，4 人桌。</pre></section>
+<section><h2>指定日期的桌位與候補</h2><form action=/><label>查看日期 <input type=date name=day value="2026-12-24"></label><button>查看</button></form>
+<table><thead><tr><th>時間</th><th>桌型</th><th>桌位使用</th></tr></thead><tbody><tr><td>18:00</td><td>2 人桌</td><td>6/6</td></tr><tr><td>18:00</td><td>4 人桌</td><td>2/6</td></tr><tr><td>18:30</td><td>4 人桌</td><td>2/6</td></tr></tbody></table><ul><li>R0001 測試01 2026/12/24 18:00 2 人桌 已訂位</li><li>R0002 測試02 2026/12/24 18:00 4 人桌 已訂位</li><li>R0003 測試03 2026/12/24 18:00 2 人桌 已訂位</li><li>R0004 測試04 2026/12/24 18:00 2 人桌 已訂位</li><li>R0005 測試05 2026/12/24 18:00 2 人桌 已訂位</li><li>R0006 測試06 2026/12/24 18:00 2 人桌 已訂位</li><li>R0007 測試07 2026/12/24 18:00 2 人桌 已訂位</li><li>W0001 測試08 2026/12/24 18:00 2 人桌 候補中，第 1 位</li><li>W0002 測試09 2026/12/24 18:00 2 人桌 候補中，第 2 位</li><li>R0008 測試01 2026/12/24 18:30 4 人桌 已訂位</li></ul></section>
+<section><h2>通知紀錄</h2><ul><li>尚無通知</li></ul></section></main></html>
