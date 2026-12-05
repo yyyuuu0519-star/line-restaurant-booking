@@ -22,7 +22,9 @@
 
 複製 `.env.example` 為 `.env`，填 LINE Channel Secret、Channel Access Token，以及自行產生的長隨機 `BOOKING_ADMIN_TOKEN`。執行 `python app.py --line`，用 HTTPS 通道公開 `/webhook`，到 LINE Developers Console 驗證並啟用。Webhook 回覆、候補與用餐提醒透過 LINE API 發送。若要看管理看板，開啟本機根網址，使用者名稱為 `admin`，密碼為設定的管理權杖。看板包含訂位者名稱，請只透過本機或可信的 HTTPS 存取。
 
-實測可用 `python app.py --line --simulate`，這時 LINE 和後台共用同一個模擬時鐘及看板。後台假帳號的通知只顯示在看板，真實 LINE 帳號的通知才會發送。若以同一個 LINE 帳號執行多個角色，可每次在訂位時換成不同的假姓名和電話，查詢仍限該 LINE 帳號自己的紀錄。專案尚未接上獨立 LINE Channel。
+實測可用 `python app.py --line --simulate`，這時 LINE 和後台共用同一個模擬時鐘及看板。後台假帳號的通知只顯示在看板，真實 LINE 帳號的通知才會發送。若以同一個 LINE 帳號執行多個角色，可每次在訂位時換成不同的假姓名和電話，查詢限該 LINE 帳號自己的紀錄。
+
+作業展示帳號為 [餐廳訂位小幫手（@597onjoe）](https://line.me/R/ti/p/@597onjoe)。已啟用 Messaging API 與 Webhook，LINE 官方連線驗證通過。展示環境以本機模擬模式及臨時 HTTPS 通道運行。測試報告的 21 個案例及截圖來自本機測試。
 
 ## 資料結構分析
 
