@@ -8,13 +8,25 @@ bot = Restaurant(START)
 results = []
 DAY = START.date()
 
+def describe_result(value):
+    if isinstance(value, list):
+        return '\n'.join(describe_result(item) for item in value) or '沒有紀錄。'
+    if isinstance(value, tuple) and len(value) == 3:
+        first, second, third = value
+        if isinstance(second, int):
+            return f'{first} 的 {second} 人桌使用量為 {third}。'
+        return f'通知 {second}（{first}）{third}'
+    return str(value)
+
 
 def book(i, time='18:00', count=2):
     return bot.command(f'P{i:02}', f'訂位 2026/12/24 {time} {count} 0900-000-{i:03} 測試{i:02}')
 
 
 def check(code, goal, operation, expected, actual, passed):
-    results.append((code, goal, operation, expected, str(actual), passed))
+    actual = describe_result(actual)
+    goal = f'驗證系統能否完成「{goal}」。'
+    results.append((code, goal, operation, expected, actual, passed))
     state = bot.board(DAY)
     if code == 'T19':
         following_day = DAY.replace(day=25)
@@ -78,10 +90,11 @@ check('T17','取消作廢且遞補有提醒','模擬 17:00','七筆 18:00 含 P0
 r = clock(17,30)
 check('T18','較晚提醒準時發送','模擬 17:30','只有 R0008 的提醒',r,len(r)==1 and 'R0008' in r[0][2])
 first, second = bot.board(DAY), bot.board(DAY.replace(day=25))
-check('T19','切換日期','依序查看 12/24 和 12/25','24 日有訂位與候補，25 日空白',f"12/24：{len(first['entries'])} 筆，{first['tables']}\n12/25：{second['entries']}",any('候補中' in e for e in first['entries']) and not second['entries'])
+check('T19','切換日期','依序查看 12/24 和 12/25','24 日有訂位與候補，25 日空白',f"12/24 有 {len(first['entries'])} 筆紀錄。\n{describe_result(first['tables'])}\n12/25：{describe_result(second['entries'])}",any('候補中' in e for e in first['entries']) and not second['entries'])
 r = bot.command('P04','取消 R0004')
 held = [e for e in bot.board(DAY)['entries'] if '測試09' in e]
-check('B1','保留桌位','取消 P04','看板顯示保留給 P09，使用仍為 6/6',[r,*held,bot.notifications[-1],*bot.board(DAY)['tables']],bool(held) and '保留中' in held[0] and ('18:00',2,'6/6') in bot.board(DAY)['tables'])
+attempt = book(3)
+check('B1','保留桌位','取消 P04，再用 P03 嘗試訂 18:00 的 2 人桌','看板顯示保留給 P09、使用仍為 6/6，P03 被告知客滿',[r,*held,bot.notifications[-1],attempt,*bot.board(DAY)['tables']],bool(held) and '保留中' in held[0] and '已客滿' in attempt and ('18:00',2,'6/6') in bot.board(DAY)['tables'])
 r = clock(17,41)
 table = bot.board(DAY)['tables']
 check('B2','保留逾時釋出','模擬 17:41','P09 逾時，2 人桌變成 5/6',[*r,*table],any(n[0]=='P09' and '逾時' in n[2] for n in r) and ('18:00',2,'5/6') in table)

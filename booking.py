@@ -17,6 +17,7 @@ class Entry:
     seats: int
     phone: str
     name: str
+    guests: int = 0
     code: str = ''
     status: str = ''
 
@@ -26,6 +27,7 @@ class Restaurant:
         self.now = now or datetime.now(TZ)
         self.entries = {}
         self.phones = defaultdict(list)
+        self.by_day_table = defaultdict(list)
         self.queues = defaultdict(deque)
         self.pending = {}
         self.holds = defaultdict(deque)
@@ -40,6 +42,7 @@ class Restaurant:
         entry.status = status
         self.entries[entry.code] = entry
         self.phones[entry.phone].append(entry.code)
+        self.by_day_table[entry.at.date(), entry.seats].append(entry.code)
 
     def active(self):
         return (e for e in self.entries.values() if e.status in ('已訂位', '保留中'))
@@ -47,9 +50,10 @@ class Restaurant:
     def occupied(self, at, seats):
         end = at + MEAL
         points = []
-        for entry in self.active():
+        for code in self.by_day_table.get((at.date(), seats), ()):
+            entry = self.entries[code]
             other_end = entry.at + MEAL
-            if entry.seats == seats and entry.at < end and other_end > at:
+            if entry.status in ('已訂位', '保留中') and entry.at < end and other_end > at:
                 points.extend(((max(at, entry.at), 1), (min(end, other_end), -1)))
         count = peak = 0
         for _, delta in sorted(points):
@@ -64,7 +68,7 @@ class Restaurant:
     def confirm_booking(self, entry):
         if entry.code:
             entry.status = '已遞補'
-        booked = Entry(entry.user, entry.at, entry.seats, entry.phone, entry.name)
+        booked = Entry(entry.user, entry.at, entry.seats, entry.phone, entry.name, entry.guests)
         self.register(booked, 'R', '已訂位')
         self.schedule(max(self.now, booked.at - HOUR), 'reminder', booked.code)
         return f'訂位成功 {booked.code}，{booked.at:%m/%d %H:%M}，{booked.seats} 人桌。'
@@ -114,10 +118,21 @@ class Restaurant:
                 overlap = prior.at.date() == entry.at.date() and abs(prior.at - entry.at) < MEAL
                 if (overlap and prior.status in ('已訂位', '保留中')) or (prior.status == '候補中' and prior.at == entry.at):
                     self.pending[entry.user] = ('duplicate', entry)
-                    return f'同電話已有 {prior.at:%m/%d %H:%M} 的 {code}（{prior.status}），請回覆「確認」或「取消」。'
+                    details = f'{prior.guests} 人，' if prior.guests else ''
+                    return (f'同電話已有 {prior.at:%m/%d %H:%M} 的 {code}（{details}{prior.status}），'
+                            f'與這次 {entry.at:%H:%M} 的時段重疊。請問要重複訂位嗎？請回覆「確認」或「取消」。')
         if self.occupied(entry.at, entry.seats) >= 6:
             self.pending[entry.user] = ('wait', entry)
-            return f'{entry.at:%H:%M} 的 {entry.seats} 人桌已客滿，要登記候補嗎？請回覆「候補」或「取消」。'
+            midnight = entry.at.replace(hour=0, minute=0)
+            options = []
+            for opening, closing in ((690, 870), (1020, 1200)):
+                for minutes in range(opening, closing - 90 + 1, 30):
+                    slot = midnight + timedelta(minutes=minutes)
+                    if slot > self.now and self.occupied(slot, entry.seats) < 6:
+                        options.append(slot)
+            options.sort(key=lambda slot: (abs(slot - entry.at), slot))
+            alternatives = ' 當天可改訂：' + '、'.join(f'{slot:%H:%M}' for slot in options[:3]) + '。' if options else ''
+            return f'{entry.at:%H:%M} 的 {entry.seats} 人桌已客滿，要登記候補嗎？請回覆「候補」或「取消」。{alternatives}'
         return self.confirm_booking(entry)
 
     def describe(self, entry):
@@ -169,12 +184,14 @@ class Restaurant:
                 at = datetime.fromisoformat(day.replace('/', '-') + 'T' + time).replace(tzinfo=TZ)
                 count = int(count.removesuffix('人'))
                 phone = phone.replace('-', '')
-                if not 1 <= count <= 4 or not re.fullmatch(r'09\d{8}', phone, re.ASCII):
+                if count > 4:
+                    return '本店單筆最多 4 位，5 位以上請來電洽詢。'
+                if count < 1 or not re.fullmatch(r'09\d{8}', phone, re.ASCII):
                     raise ValueError
             except ValueError:
                 return '格式：訂位 2026/12/24 18:00 2 0900-000-001 測試01'
             self.pending.pop(user, None)
-            return self.request(Entry(user, at, 2 if count <= 2 else 4, phone, names[0] if names else '訂位者'))
+            return self.request(Entry(user, at, 2 if count <= 2 else 4, phone, names[0] if names else '訂位者', count))
         if len(parts) == 2 and parts[0] in ('查詢', '取消'):
             action, key = parts
             key = key.upper().replace('-', '')
