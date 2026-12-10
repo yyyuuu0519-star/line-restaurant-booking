@@ -7,7 +7,7 @@ input[name=message]{width:min(95%,30rem)}td,th{padding:.4rem 1rem;text-align:lef
 </style><main><h1>餐廳訂位看板</h1><p>目前模擬時間 <strong>2026/12/24 10:00</strong></p>
 <section><h2>測試指令</h2><form method=post action=/demo><input type=hidden name=day value="2026-12-24">
 <label>測試帳號 <select name=user><option selected>P01</option><option>P02</option><option>P03</option><option>P04</option><option>P05</option><option>P06</option><option>P07</option><option>P08</option><option>P09</option></select></label><label>指令 <input required name=message placeholder="訂位 2026/12/24 18:00 2 0900-000-001 測試01"></label><button>送出</button></form>
-<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T03 拒絕非營業時間
+<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T03 驗證系統能否完成「拒絕非營業時間」。
 預期：拒絕且說明營業時間
 實際：此時段無法安排 90 分鐘用餐。營業時間 11:30～14:30、17:00～20:00。</pre></section>
 <section><h2>指定日期的桌位與候補</h2><form action=/><label>查看日期 <input type=date name=day value="2026-12-24"></label><button>查看</button></form>

@@ -7,9 +7,9 @@ input[name=message]{width:min(95%,30rem)}td,th{padding:.4rem 1rem;text-align:lef
 </style><main><h1>餐廳訂位看板</h1><p>目前模擬時間 <strong>2026/12/24 10:00</strong></p>
 <section><h2>測試指令</h2><form method=post action=/demo><input type=hidden name=day value="2026-12-24">
 <label>測試帳號 <select name=user><option selected>P01</option><option>P02</option><option>P03</option><option>P04</option><option>P05</option><option>P06</option><option>P07</option><option>P08</option><option>P09</option></select></label><label>指令 <input required name=message placeholder="訂位 2026/12/24 18:00 2 0900-000-001 測試01"></label><button>送出</button></form>
-<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T06 新候補排隊尾
+<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T06 驗證系統能否完成「新候補排隊尾」。
 預期：列第 2 位
-實際：18:00 的 2 人桌已客滿，要登記候補嗎？請回覆「候補」或「取消」。
+實際：18:00 的 2 人桌已客滿，要登記候補嗎？請回覆「候補」或「取消」。 當天可改訂：13:00、12:30、12:00。
 候補編號 W0002，目前第 2 位。</pre></section>
 <section><h2>指定日期的桌位與候補</h2><form action=/><label>查看日期 <input type=date name=day value="2026-12-24"></label><button>查看</button></form>
 <table><thead><tr><th>時間</th><th>桌型</th><th>桌位使用</th></tr></thead><tbody><tr><td>18:00</td><td>2 人桌</td><td>6/6</td></tr><tr><td>18:00</td><td>4 人桌</td><td>1/6</td></tr></tbody></table><ul><li>R0001 測試01 2026/12/24 18:00 2 人桌 已訂位</li><li>R0002 測試02 2026/12/24 18:00 4 人桌 已訂位</li><li>R0003 測試03 2026/12/24 18:00 2 人桌 已訂位</li><li>R0004 測試04 2026/12/24 18:00 2 人桌 已訂位</li><li>R0005 測試05 2026/12/24 18:00 2 人桌 已訂位</li><li>R0006 測試06 2026/12/24 18:00 2 人桌 已訂位</li><li>R0007 測試07 2026/12/24 18:00 2 人桌 已訂位</li><li>W0001 測試08 2026/12/24 18:00 2 人桌 候補中，第 1 位</li><li>W0002 測試09 2026/12/24 18:00 2 人桌 候補中，第 2 位</li></ul></section>

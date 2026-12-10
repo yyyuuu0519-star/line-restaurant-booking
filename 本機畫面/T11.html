@@ -7,9 +7,9 @@ input[name=message]{width:min(95%,30rem)}td,th{padding:.4rem 1rem;text-align:lef
 </style><main><h1>餐廳訂位看板</h1><p>目前模擬時間 <strong>2026/12/24 10:00</strong></p>
 <section><h2>測試指令</h2><form method=post action=/demo><input type=hidden name=day value="2026-12-24">
 <label>測試帳號 <select name=user><option selected>P01</option><option>P02</option><option>P03</option><option>P04</option><option>P05</option><option>P06</option><option>P07</option><option>P08</option><option>P09</option></select></label><label>指令 <input required name=message placeholder="訂位 2026/12/24 18:00 2 0900-000-001 測試01"></label><button>送出</button></form>
-<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T11 重複訂位後取消
+<form method=post action=/clock><input type=hidden name=day value="2026-12-24"><label>設定模擬時間 <input required type=datetime-local name=clock value="2026-12-24T10:00"></label><button>設定時間</button></form><pre>T11 驗證系統能否完成「重複訂位後取消」。
 預期：提示 R0001，取消後 4 人桌仍 1/6
-實際：同電話已有 12/24 18:00 的 R0001（已訂位），請回覆「確認」或「取消」。
+實際：同電話已有 12/24 18:00 的 R0001（2 人，已訂位），與這次 18:30 的時段重疊。請問要重複訂位嗎？請回覆「確認」或「取消」。
 已取消這次申請。
 4 人桌使用 1/6</pre></section>
 <section><h2>指定日期的桌位與候補</h2><form action=/><label>查看日期 <input type=date name=day value="2026-12-24"></label><button>查看</button></form>
