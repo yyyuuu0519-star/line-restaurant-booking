@@ -71,7 +71,7 @@ check('T13','不重疊直接訂位','P01 訂 12:00','直接成立',r,r.startswit
 r = bot.command('P03','取消 R0003')
 notices = bot.notifications[:]
 s = bot.command('P08','確認')
-check('T14','取消後遞補','取消 R0003，P08 確認','先保留給 P08，確認後成立',r+'\n'+str(notices)+'\n'+s,'已取消' in r and any(n[0]=='P08' and '保留' in n[2] for n in notices) and 'R0010' in s)
+check('T14','取消後遞補','取消 R0003，P08 確認','先保留給 P08，確認後成立',[r, *notices, s],'已取消' in r and any(n[0]=='P08' and '保留' in n[2] for n in notices) and 'R0010' in s)
 r = bot.command('P09','查詢 W0002')
 table = bot.board(DAY)['tables']
 check('T15','候補往前','查 P09 候補與看板','第 1 位、2 人桌 6/6',[r,*table],'第 1 位' in r and ('18:00',2,'6/6') in table)
@@ -101,7 +101,8 @@ check('B2','保留逾時釋出','模擬 17:41','P09 逾時，2 人桌變成 5/6'
 
 report = ['# LINE 餐廳訂位測試報告','',
           '依老師腳本順序執行，使用 2026/12/24 和 P01～P09 假資料。'
-          '下列判定來自本機程式和看板。HTML 是當下狀態存檔，PNG 是本機看板截圖。真實 LINE 的收發測試另行標示。','','| 編號 | 判定 | 目標 |','| --- | --- | --- |']
+          '下列判定來自本機程式和看板。HTML 是當下狀態存檔，PNG 是本機看板截圖。',
+          '', '[瀏覽器表單操作截圖](截圖/看板實測/README.md)', '', '| 編號 | 判定 | 目標 |','| --- | --- | --- |']
 report.extend(f'| {c} | {"通過" if p else "未通過"} | {g} |' for c,g,o,e,a,p in results)
 for c,g,o,e,a,p in results:
     report.extend(['',f'## {c} {g}','',f'- 測試目標：{g}',f'- 操作：{o}',f'- 預期結果：{e}',

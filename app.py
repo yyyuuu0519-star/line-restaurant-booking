@@ -125,7 +125,9 @@ def serve(port, live=False, simulate=False):
                         actor = fields['user'][0]
                         if actor not in {f'P{i:02}' for i in range(1, 10)}:
                             return self.respond(400, '測試帳號無效')
-                        result = bot.command(actor, fields['message'][0])
+                        message = fields['message'][0]
+                        reply = bot.command(actor, message)
+                        result = f'{actor} 送出：{message}\n系統回覆：{reply}'
                 except (KeyError, ValueError):
                     result = '模擬時間或指令格式錯誤。時間只能往前。'
                 return self.show(fields, result)
